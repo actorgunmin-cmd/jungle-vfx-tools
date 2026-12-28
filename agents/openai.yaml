@@ -1,0 +1,4 @@
+interface:
+  display_name: "Jungle VFX Tools"
+  short_description: "그린스크린 키잉, 3D 합성, 시점 편집과 프레임 검수"
+  default_prompt: "Use $jungle-vfx-tools to plan and check a green-screen composite with matching first- and third-person shots."

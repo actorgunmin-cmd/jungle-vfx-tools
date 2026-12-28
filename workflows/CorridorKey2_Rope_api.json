@@ -1,0 +1,297 @@
+{
+ "1": {
+  "class_type": "LoadVideo",
+  "inputs": {
+   "file": "Rope_Action_1080p_15s.mp4"
+  },
+  "_meta": {
+   "title": "1. 원본 그린스크린 (360장)"
+  }
+ },
+ "2": {
+  "class_type": "PrimitiveInt",
+  "inputs": {
+   "value": 348
+  },
+  "_meta": {
+   "title": "시작 프레임 (여유 4장 포함)"
+  }
+ },
+ "3": {
+  "class_type": "PrimitiveInt",
+  "inputs": {
+   "value": 12
+  },
+  "_meta": {
+   "title": "읽을 장수"
+  }
+ },
+ "4": {
+  "class_type": "PrimitiveInt",
+  "inputs": {
+   "value": 4
+  },
+  "_meta": {
+   "title": "앞쪽 여유 장수 (버림)"
+  }
+ },
+ "5": {
+  "class_type": "PrimitiveInt",
+  "inputs": {
+   "value": 8
+  },
+  "_meta": {
+   "title": "저장할 장수"
+  }
+ },
+ "6": {
+  "class_type": "ComfyMathExpression",
+  "inputs": {
+   "expression": "a / 24",
+   "values.a": [
+    "2",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "시작 프레임 → 초"
+  }
+ },
+ "7": {
+  "class_type": "ComfyMathExpression",
+  "inputs": {
+   "expression": "a / 24",
+   "values.a": [
+    "3",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "장수 → 초"
+  }
+ },
+ "8": {
+  "class_type": "Video Slice",
+  "inputs": {
+   "video": [
+    "1",
+    0
+   ],
+   "start_time": [
+    "6",
+    0
+   ],
+   "duration": [
+    "7",
+    0
+   ],
+   "strict_duration": true
+  },
+  "_meta": {
+   "title": "2. 이번 구간만 읽기"
+  }
+ },
+ "9": {
+  "class_type": "GetVideoComponents",
+  "inputs": {
+   "video": [
+    "8",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "프레임으로 풀기"
+  }
+ },
+ "10": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "input/hint_alpha8",
+   "width": -1,
+   "height": -1,
+   "keep_aspect_ratio": "stretch",
+   "image_load_cap": [
+    "3",
+    0
+   ],
+   "start_index": [
+    "2",
+    0
+   ],
+   "include_subfolders": false
+  },
+  "_meta": {
+   "title": "3. 힌트 마스크 (VideoMaMa 알파 360장)"
+  }
+ },
+ "11": {
+  "class_type": "ImageToMask",
+  "inputs": {
+   "image": [
+    "10",
+    0
+   ],
+   "channel": "red"
+  },
+  "_meta": {
+   "title": "마스크로"
+  }
+ },
+ "12": {
+  "class_type": "CorridorKey2",
+  "inputs": {
+   "image": [
+    "9",
+    0
+   ],
+   "gamma_space": "sRGB",
+   "hint_quality": 0.86,
+   "carry_hint": false,
+   "carry_hint_quality": 0.95,
+   "despill_strength": 0.72,
+   "window": "8/4",
+   "low_vram": true,
+   "unload_other_models": true,
+   "mask": [
+    "11",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "4. CorridorKey 2.0"
+  }
+ },
+ "13": {
+  "class_type": "ImageFromBatch",
+  "inputs": {
+   "image": [
+    "12",
+    4
+   ],
+   "batch_index": [
+    "4",
+    0
+   ],
+   "length": [
+    "5",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "여유 장수 잘라내기"
+  }
+ },
+ "14": {
+  "class_type": "SaveImageAdvanced",
+  "inputs": {
+   "images": [
+    "13",
+    0
+   ],
+   "filename_prefix": "CK2_Rope/key",
+   "format": "png",
+   "format.bit_depth": "16-bit",
+   "format.input_color_space": "sRGB",
+   "format.channels": "RGBA (4 channels)"
+  },
+  "_meta": {
+   "title": "5. 키 저장 (16비트 RGBA PNG)"
+  }
+ },
+ "15": {
+  "class_type": "CreateVideo",
+  "inputs": {
+   "images": [
+    "12",
+    3
+   ],
+   "fps": 24.0,
+   "bit_depth": "auto",
+   "color_space": "sRGB",
+   "chroma_subsampling": "auto",
+   "codec": "none"
+  },
+  "_meta": {
+   "title": "QC 영상"
+  }
+ },
+ "16": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "video": [
+    "15",
+    0
+   ],
+   "filename_prefix": "CK2_Rope/qc",
+   "format": "auto",
+   "format.codec": "auto"
+  },
+  "_meta": {
+   "title": "QC 미리보기 (체커 배경)"
+  }
+ },
+ "17": {
+  "class_type": "MaskToImage",
+  "inputs": {
+   "mask": [
+    "12",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "매트"
+  }
+ },
+ "18": {
+  "class_type": "ImageFromBatch",
+  "inputs": {
+   "image": [
+    "17",
+    0
+   ],
+   "batch_index": 4,
+   "length": 1
+  },
+  "_meta": {
+   "title": "매트 한 장"
+  }
+ },
+ "19": {
+  "class_type": "PreviewImage",
+  "inputs": {
+   "images": [
+    "18",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "매트 미리보기"
+  }
+ },
+ "20": {
+  "class_type": "ImageFromBatch",
+  "inputs": {
+   "image": [
+    "10",
+    0
+   ],
+   "batch_index": 4,
+   "length": 1
+  },
+  "_meta": {
+   "title": "힌트 한 장"
+  }
+ },
+ "21": {
+  "class_type": "PreviewImage",
+  "inputs": {
+   "images": [
+    "20",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "힌트 미리보기"
+  }
+ }
+}
